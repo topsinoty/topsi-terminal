@@ -7,16 +7,33 @@ permissions:
 jobs:
   build:
     runs-on: ubuntu-latest
+    defaults:
+      run:
+        shell: bash
     steps:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
-      - uses: jdx/mise-action@v2
-      - run: mise run release
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+      - run: |
+          curl --fail --silent --show-error --location --remote-name https://github.com/tinygo-org/tinygo/releases/download/v0.45.0/tinygo_0.45.0_amd64.deb
+          sudo dpkg --install tinygo_0.45.0_amd64.deb
+      - run: "! git grep -nE '^[[:space:]]*//([^g]|g[^o]|go[^:]|$)' -- '*.go' ':!bindings'"
+      - run: go vet ./...
+      - uses: golangci/golangci-lint-action@v8
+        with:
+          version: v2.16.0
+      - run: go test ./...
+      - run: tinygo build -target=wasm-unknown -gc=conservative -no-debug -opt=z -o module.wasm .
+      - run: |
+          go test -count=1 -v ./... | sed -n 's/^--- PASS: Test_\([^ ]*\) .*/ok 1 - \1/p; s/^--- \(FAIL\|SKIP\): Test_\([^ ]*\) .*/not ok 1 - \2/p' > tests.tap
+      - run: tar -czf module.tar.gz module.wasm manifest.toml contracts tests.tap
       - uses: actions/upload-artifact@v4
         with:
           name: module
-          path: dist/module.tar.gz
+          path: module.tar.gz
           if-no-files-found: error
   publish:
     if: github.ref_type == 'tag'
