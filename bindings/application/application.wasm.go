@@ -7,22 +7,23 @@ import (
 	"go.bytecodealliance.org/cm"
 )
 
-// This file contains wasmimport and wasmexport declarations for "os:application@0.5.0".
+// This file contains wasmimport and wasmexport declarations for "os:application@0.6.0".
 
-//go:wasmexport os:application/application@0.5.0#finish
-//export os:application/application@0.5.0#finish
-func wasmexport_Finish(code0 uint32, code1 uint32, outcome0 uint32, outcome1 uint32, process0 *uint8, process1 uint32, reason0 uint32, reason1 uint32) (result *cm.Result[Error, struct{}, Error]) {
+//go:wasmexport os:application/application@0.6.0#finish
+//export os:application/application@0.6.0#finish
+func wasmexport_Finish(code0 uint32, code1 uint32, outcome0 uint32, outcome1 uint32, process0 *uint8, process1 uint32, reason0 uint32, reason1 uint32, text0 uint32, text1 *uint8, text2 uint32) (result *cm.Result[Error, struct{}, Error]) {
 	code := lift_OptionS32((uint32)(code0), (uint32)(code1))
 	outcome := lift_OptionOutcome((uint32)(outcome0), (uint32)(outcome1))
 	process := cm.LiftString[types.ProcessID]((*uint8)(process0), (uint32)(process1))
 	reason := lift_OptionReason((uint32)(reason0), (uint32)(reason1))
-	result_ := Exports.Finish(code, outcome, process, reason)
+	text := lift_OptionString((uint32)(text0), (*uint8)(text1), (uint32)(text2))
+	result_ := Exports.Finish(code, outcome, process, reason, text)
 	result = &result_
 	return
 }
 
-//go:wasmexport os:application/application@0.5.0#input
-//export os:application/application@0.5.0#input
+//go:wasmexport os:application/application@0.6.0#input
+//export os:application/application@0.6.0#input
 func wasmexport_Input(entered0 uint32, text0 *uint8, text1 uint32) (result *cm.Result[Error, struct{}, Error]) {
 	entered := (bool)(cm.U32ToBool((uint32)(entered0)))
 	text := cm.LiftString[string]((*uint8)(text0), (uint32)(text1))
@@ -31,8 +32,8 @@ func wasmexport_Input(entered0 uint32, text0 *uint8, text1 uint32) (result *cm.R
 	return
 }
 
-//go:wasmexport os:application/application@0.5.0#show
-//export os:application/application@0.5.0#show
+//go:wasmexport os:application/application@0.6.0#show
+//export os:application/application@0.6.0#show
 func wasmexport_Show() (result *cm.Result[Error, struct{}, Error]) {
 	result_ := Exports.Show()
 	result = &result_

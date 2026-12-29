@@ -6,16 +6,16 @@ import (
 	"go.bytecodealliance.org/cm"
 )
 
-// Exports represents the caller-defined exports from "os:application/application@0.5.0".
+// Exports represents the caller-defined exports from "os:application/application@0.6.0".
 var Exports struct {
 	// Finish represents the caller-defined, exported function "finish".
 	//
-	// Take the result of a program this process launched: its exit code, the reason it
-	// was refused or how it was interrupted.
+	// Take the result of a program this process launched: its exit code and text, the
+	// reason it was refused or how it was interrupted.
 	//
 	//	finish: func(code: option<s32>, outcome: option<outcome>, process: process-id,
-	//	reason: option<reason>) -> result<_, error>
-	Finish func(code cm.Option[int32], outcome cm.Option[Outcome], process ProcessID, reason cm.Option[Reason]) (result cm.Result[Error, struct{}, Error])
+	//	reason: option<reason>, text: option<string>) -> result<_, error>
+	Finish func(code cm.Option[int32], outcome cm.Option[Outcome], process ProcessID, reason cm.Option[Reason], text cm.Option[string]) (result cm.Result[Error, struct{}, Error])
 
 	// Input represents the caller-defined, exported function "input".
 	//

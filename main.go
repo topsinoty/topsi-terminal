@@ -6,9 +6,10 @@ import (
 )
 
 func init() {
-	application.Exports.Show = wire.Serve0(show)
-	application.Exports.Input = wire.Serve2(input)
-	application.Exports.Finish = wire.Serve4(finish)
+	terminal := newTerminal()
+	application.Exports.Show = wire.Serve0(terminal.show)
+	application.Exports.Input = wire.Serve2(terminal.input)
+	application.Exports.Finish = wire.Serve5(terminal.finish)
 }
 
 func main() {}

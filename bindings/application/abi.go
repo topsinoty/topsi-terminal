@@ -27,3 +27,10 @@ func lift_OptionReason(f0 uint32, f1 uint32) (v cm.Option[Reason]) {
 	}
 	return (cm.Option[Reason])(cm.Some[Reason]((types.Reason)((uint32)(f1))))
 }
+
+func lift_OptionString(f0 uint32, f1 *uint8, f2 uint32) (v cm.Option[string]) {
+	if f0 == 0 {
+		return
+	}
+	return (cm.Option[string])(cm.Some[string](cm.LiftString[string]((*uint8)(f1), (uint32)(f2))))
+}

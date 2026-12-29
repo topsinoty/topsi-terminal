@@ -8,28 +8,30 @@ import (
 	"github.com/topsinoty/topsi-terminal/bindings/display"
 )
 
-var (
-	shown = types.Surface{
-		Field: field(""),
-		Title: "Terminal",
-	}
+type terminal struct {
+	shown    types.Surface
 	recalled bool
-)
-
-func field(line string) cm.Option[types.Field] {
-	return cm.Some(types.Field{Label: "Command line in /home", Text: line})
+	running  types.ProcessID
 }
 
-func show() wire.Unit {
-	if err := recall(); err != nil {
+func newTerminal() *terminal {
+	return &terminal{shown: types.Surface{Title: "Terminal", Field: field("")}}
+}
+
+func field(line string) cm.Option[types.Field] {
+	return cm.Some(types.Field{Label: "Command line", Text: line})
+}
+
+func (terminal *terminal) show() wire.Unit {
+	if err := terminal.recall(); err != nil {
 		return wire.Done(err)
 	}
 
-	return wire.Done(draw(shown))
+	return wire.Done(terminal.draw(terminal.shown))
 }
 
-func recall() error {
-	if recalled {
+func (terminal *terminal) recall() error {
+	if terminal.recalled {
 		return nil
 	}
 
@@ -40,34 +42,34 @@ func recall() error {
 	}
 
 	if surface := held.Some(); surface != nil {
-		shown = *surface
+		terminal.shown = *surface
 	}
 
-	recalled = true
+	terminal.recalled = true
 
 	return nil
 }
 
-func draw(next types.Surface) error {
+func (terminal *terminal) draw(next types.Surface) error {
 	err := wire.Ended(display.Draw(next))
 
 	if err == nil {
-		shown = next
+		terminal.shown = next
 	}
 
 	return err
 }
 
-func hold(line string) error {
-	next := shown
+func (terminal *terminal) hold(line string) error {
+	next := terminal.shown
 	next.Field = field(line)
 
-	return draw(next)
+	return terminal.draw(next)
 }
 
-func write(text string) error {
-	next := shown
+func (terminal *terminal) write(text string) error {
+	next := terminal.shown
 	next.Text += text
 
-	return draw(next)
+	return terminal.draw(next)
 }

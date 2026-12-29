@@ -1,6 +1,7 @@
 package main
 
 import (
+	"errors"
 	"strconv"
 	"strings"
 
@@ -9,29 +10,28 @@ import (
 	"github.com/topsinoty/topsi-lib/go/types"
 	"github.com/topsinoty/topsi-lib/go/values"
 	"github.com/topsinoty/topsi-lib/go/wire"
+	displaymanager "github.com/topsinoty/topsi-terminal/bindings/display-manager"
 	"github.com/topsinoty/topsi-terminal/bindings/loader"
 )
 
-var running types.ProcessID
-
-func input(entered bool, text string) wire.Unit {
-	if err := recall(); err != nil {
+func (terminal *terminal) input(entered bool, text string) wire.Unit {
+	if err := terminal.recall(); err != nil {
 		return wire.Done(err)
 	}
 
-	if !entered || running != "" {
-		return wire.Done(hold(text))
+	if !entered || terminal.running != "" {
+		return wire.Done(terminal.hold(text))
 	}
 
-	return wire.Done(run(text))
+	return wire.Done(terminal.run(text))
 }
 
-func run(line string) error {
-	next := shown
+func (terminal *terminal) run(line string) error {
+	next := terminal.shown
 	next.Text += "$ " + line + "\n"
 	next.Field = field("")
 
-	if err := draw(next); err != nil {
+	if err := terminal.draw(next); err != nil {
 		return err
 	}
 
@@ -43,28 +43,49 @@ func run(line string) error {
 
 	process, err := wire.Take(loader.Launch(types.Arguments(cm.ToList(words[1:])), types.ID(words[0])))
 
-	if err != nil {
-		return write(wire.Described(err) + "\n")
+	if errors.Is(err, values.Missing) {
+		return terminal.open(words[0])
 	}
 
-	running = process
+	if err != nil {
+		return terminal.write(wire.Described(err) + "\n")
+	}
+
+	terminal.running = process
 
 	return nil
 }
 
-func finish(
+func (terminal *terminal) open(application string) error {
+	if _, err := wire.Take(displaymanager.Open(types.ID(application))); err != nil {
+		return terminal.write(wire.Described(err) + "\n")
+	}
+
+	return nil
+}
+
+func (terminal *terminal) finish(
 	code cm.Option[int32],
 	outcome cm.Option[types.Outcome],
 	process types.ProcessID,
 	reason cm.Option[types.Reason],
+	text cm.Option[string],
 ) wire.Unit {
-	if process != running {
+	if process != terminal.running {
 		return wire.Done(nil)
 	}
 
-	running = ""
+	terminal.running = ""
 
-	return wire.Done(write(result(code, outcome, reason) + "\n"))
+	return wire.Done(terminal.write(line(text.Value()) + result(code, outcome, reason) + "\n"))
+}
+
+func line(text string) string {
+	if text == "" {
+		return ""
+	}
+
+	return strings.TrimSuffix(text, "\n") + "\n"
 }
 
 func result(code cm.Option[int32], outcome cm.Option[types.Outcome], reason cm.Option[types.Reason]) string {
