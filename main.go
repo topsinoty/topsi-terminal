@@ -1,8 +1,8 @@
 package main
 
 import (
-	"topsinoty.com/lib/go/wire"
-	"topsinoty.com/os/share/contracts/provide/application"
+	"github.com/topsinoty/topsi-lib/go/wire"
+	"github.com/topsinoty/topsi-terminal/bindings/application"
 )
 
 func init() {

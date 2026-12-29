@@ -1,0 +1,49 @@
+[tools]
+go = '1.27.5'
+tinygo = '0.45.0'
+golangci-lint = '2.16.0'
+'go:go.bytecodealliance.org/cmd/wit-bindgen-go' = '0.7.0'
+wasm-tools = '1.264.0'
+
+[tasks.generate]
+description = 'Write the Go bindings of the contracts in wit/'
+shell = 'bash -euo pipefail -c'
+run = '''
+scratch=$(mktemp -d)
+wit-bindgen-go generate --world terminal --out "$scratch" --package-root generated wit
+rm -rf bindings
+mkdir bindings
+for contract in "$scratch"/os/*/; do
+  name=$(basename "$contract")
+  [ "$name" = types ] || cp -r "$contract$name" "bindings/$name"
+done
+find bindings -name '*.go' -exec sed -i 's#"generated/os/types/types"#"github.com/topsinoty/topsi-lib/go/types"#' {} +
+'''
+
+[tasks.check]
+description = 'Vet, lint and test'
+depends = ['generate']
+run = ['go vet ./...', 'golangci-lint run ./...', 'go test ./...']
+
+[tasks.build]
+description = 'Build the component'
+depends = ['generate']
+shell = 'bash -euo pipefail -c'
+run = '''
+mkdir -p build
+tinygo build -target=wasm-unknown -gc=conservative -no-debug -opt=z -o build/core.wasm .
+wasm-tools component embed wit --world terminal build/core.wasm -o build/embedded.wasm
+wasm-tools component new build/embedded.wasm -o build/package.wasm
+'''
+
+[tasks.release]
+description = 'Collect what the system takes: the component, what it declares, its contracts and the outcome of its tests'
+depends = ['check', 'build']
+shell = 'bash -euo pipefail -c'
+run = '''
+rm -rf dist
+mkdir -p dist/module
+go test -count=1 -v ./... | sed -n 's/^--- PASS: Test_\([^ ]*\) .*/ok 1 - \1/p; s/^--- \(FAIL\|SKIP\): Test_\([^ ]*\) .*/not ok 1 - \2/p' > dist/module/tests.tap
+cp -r build/package.wasm manifest.toml wit dist/module/
+tar -czf dist/module.tar.gz -C dist/module .
+'''

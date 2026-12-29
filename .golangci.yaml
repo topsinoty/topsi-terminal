@@ -1,0 +1,24 @@
+version: '2'
+linters:
+  enable:
+    - depguard
+    - forbidigo
+  settings:
+    depguard:
+      rules:
+        tests:
+          files: ['!**/test/**']
+          deny:
+            - pkg: testing
+              desc: Tests live in the test folder
+    forbidigo:
+      forbid:
+        - pattern: ^(fmt\.Print.*|print|println)$
+        - pattern: ^regexp\.
+  exclusions:
+    paths: [bindings]
+formatters:
+  enable:
+    - gofmt
+  exclusions:
+    paths: [bindings]

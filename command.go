@@ -6,10 +6,10 @@ import (
 
 	"go.bytecodealliance.org/cm"
 
-	"topsinoty.com/lib/go/values"
-	"topsinoty.com/lib/go/wire"
-	"topsinoty.com/os/share/contracts/call/loader"
-	"topsinoty.com/os/share/contracts/types"
+	"github.com/topsinoty/topsi-lib/go/types"
+	"github.com/topsinoty/topsi-lib/go/values"
+	"github.com/topsinoty/topsi-lib/go/wire"
+	"github.com/topsinoty/topsi-terminal/bindings/loader"
 )
 
 var running types.ProcessID
