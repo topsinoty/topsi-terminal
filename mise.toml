@@ -23,7 +23,12 @@ find bindings -name '*.go' -exec sed -i 's#"generated/os/types/types"#"github.co
 [tasks.check]
 description = 'Vet, lint and test'
 depends = ['generate']
-run = ['go vet ./...', 'golangci-lint run ./...', 'go test ./...']
+run = [
+  "! git grep -nE '^[[:space:]]*//([^g]|g[^o]|go[^:]|$)' -- '*.go' ':!types'",
+  'go vet ./...',
+  'golangci-lint run ./...',
+  'go test ./...',
+]
 
 [tasks.build]
 description = 'Build the component'

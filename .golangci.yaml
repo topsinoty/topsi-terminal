@@ -3,7 +3,12 @@ linters:
   enable:
     - depguard
     - forbidigo
+    - revive
   settings:
+    revive:
+      rules:
+        - name: file-length-limit
+          arguments: [{ max: 300 }]
     depguard:
       rules:
         tests:
