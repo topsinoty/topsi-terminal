@@ -6,12 +6,18 @@ import (
 	"github.com/topsinoty/topsi-lib/go/types"
 	"github.com/topsinoty/topsi-lib/go/wire"
 	"github.com/topsinoty/topsi-terminal/bindings/display"
+	"github.com/topsinoty/topsi-terminal/bindings/program"
 )
+
+type outcome = cm.Result[program.RunOutputShape, program.RunOutput, types.Error]
 
 type terminal struct {
 	shown    types.Surface
 	recalled bool
-	running  types.ProcessID
+}
+
+func run(program.Arguments) outcome {
+	return wire.Answer[outcome](program.RunOutput{}, newTerminal().serve())
 }
 
 func newTerminal() *terminal {
@@ -22,12 +28,30 @@ func field(line string) cm.Option[types.Field] {
 	return cm.Some(types.Field{Label: "Command line", Text: line})
 }
 
-func (terminal *terminal) show() wire.Unit {
+func (terminal *terminal) serve() error {
+	for {
+		event, err := wire.Take(display.Next())
+
+		if err != nil || event.Closed() {
+			return err
+		}
+
+		if err := terminal.handle(event); err != nil {
+			return err
+		}
+	}
+}
+
+func (terminal *terminal) handle(event display.Event) error {
 	if err := terminal.recall(); err != nil {
-		return wire.Done(err)
+		return err
 	}
 
-	return wire.Done(terminal.draw(terminal.shown))
+	if typed := event.Input(); typed != nil {
+		return terminal.input(typed.Entered, typed.Text)
+	}
+
+	return terminal.draw(terminal.shown)
 }
 
 func (terminal *terminal) recall() error {

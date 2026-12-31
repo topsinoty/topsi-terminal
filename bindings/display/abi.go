@@ -34,8 +34,32 @@ func lower_Surface(v types.Surface) (f0 uint32, f1 *uint8, f2 uint32, f3 *uint8,
 	return
 }
 
+// EventShape is used for storage in variant or result types.
+type EventShape struct {
+	_     cm.HostLayout
+	shape [unsafe.Sizeof(Event{})]byte
+}
+
 // OptionSurfaceShape is used for storage in variant or result types.
 type OptionSurfaceShape struct {
 	_     cm.HostLayout
 	shape [unsafe.Sizeof(cm.Option[Surface]{})]byte
+}
+
+func lower_Typed(v Typed) (f0 uint32, f1 *uint8, f2 uint32) {
+	f0 = (uint32)(cm.BoolToU32(v.Entered))
+	f1, f2 = cm.LowerString(v.Text)
+	return
+}
+
+func lower_Event(v Event) (f0 uint32, f1 uint32, f2 *uint8, f3 uint32) {
+	f0 = (uint32)(v.Tag())
+	switch f0 {
+	case 1: // input
+		v1, v2, v3 := lower_Typed(*cm.Case[Typed](&v, 1))
+		f1 = (uint32)(v1)
+		f2 = (*uint8)(v2)
+		f3 = (uint32)(v3)
+	}
+	return
 }

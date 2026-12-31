@@ -2,14 +2,11 @@ package main
 
 import (
 	"github.com/topsinoty/topsi-lib/go/wire"
-	"github.com/topsinoty/topsi-terminal/bindings/application"
+	"github.com/topsinoty/topsi-terminal/bindings/program"
 )
 
 func init() {
-	terminal := newTerminal()
-	application.Exports.Show = wire.Serve0(terminal.show)
-	application.Exports.Input = wire.Serve2(terminal.input)
-	application.Exports.Finish = wire.Serve5(terminal.finish)
+	program.Exports.Run = wire.Serve1(run)
 }
 
 func main() {}
