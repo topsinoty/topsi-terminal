@@ -9,7 +9,7 @@ use os.types#Surface
 
 /// What a window application draws through and reads its events from, as a client of a display server does. The caller's process decides which window it uses: the first call of Draw, Recall or Next from a process without a window opens one for it, with the module it was spawned from as the application, focused on top under a fresh stable key, and queues shown for it. Every operation is refused with DENIED for a caller that policy does not allow.
 service Display {
-    version: "0.6.0"
+    version: "0.7.0"
     operations: [
         Draw
         Recall
@@ -47,7 +47,7 @@ operation Next {
     }
 }
 
-/// Queue an event for the window of a process, which its next call to Next returns. Only the display manager is allowed to send. Refused with MISSING for a process without a window.
+/// Queue an event for the window of a process, which its next call to Next returns. Waiting says whether the process was waiting in Next, so the event reached it at once; one that was not is busy. Only the display manager is allowed to send. Refused with MISSING for a process without a window.
 operation Send {
     input := {
         @required
@@ -55,6 +55,11 @@ operation Send {
 
         @required
         event: Event
+    }
+
+    output := {
+        @required
+        waiting: Boolean
     }
 }
 

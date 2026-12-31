@@ -1,7 +1,8 @@
 name = 'terminal'
-version = '0.4.0'
+version = '0.5.0'
 imports = [
-  'os.display#Display@0.6.0',
+  'os.display#Display@0.7.0',
+  'os.journal#Journal@0.5.0',
   'os.process#Process@0.7.0',
 ]
 exports = ['os.program#Program@0.7.0']
@@ -11,6 +12,7 @@ needs = [
   { target = 'os.display#Display', action = 'Next' },
   { target = 'os.process#Process', action = 'Spawn' },
   { target = 'os.process#Process', action = 'Wait' },
+  { target = 'os.journal#Journal', action = 'Record' },
 ]
 
 [limits]

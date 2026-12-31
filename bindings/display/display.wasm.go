@@ -6,20 +6,20 @@ import (
 	"go.bytecodealliance.org/cm"
 )
 
-// This file contains wasmimport and wasmexport declarations for "os:display@0.6.0".
+// This file contains wasmimport and wasmexport declarations for "os:display@0.7.0".
 
-//go:wasmimport os:display/display@0.6.0 draw
+//go:wasmimport os:display/display@0.7.0 draw
 //go:noescape
 func wasmimport_Draw(surface0 uint32, surface1 *uint8, surface2 uint32, surface3 *uint8, surface4 uint32, surface5 *uint8, surface6 uint32, surface7 *uint8, surface8 uint32, result *cm.Result[Error, struct{}, Error])
 
-//go:wasmimport os:display/display@0.6.0 next
+//go:wasmimport os:display/display@0.7.0 next
 //go:noescape
 func wasmimport_Next(result *cm.Result[EventShape, Event, Error])
 
-//go:wasmimport os:display/display@0.6.0 recall
+//go:wasmimport os:display/display@0.7.0 recall
 //go:noescape
 func wasmimport_Recall(result *cm.Result[OptionSurfaceShape, cm.Option[Surface], Error])
 
-//go:wasmimport os:display/display@0.6.0 send
+//go:wasmimport os:display/display@0.7.0 send
 //go:noescape
-func wasmimport_Send(event0 uint32, event1 uint32, event2 *uint8, event3 uint32, process0 *uint8, process1 uint32, result *cm.Result[Error, struct{}, Error])
+func wasmimport_Send(event0 uint32, event1 uint32, event2 *uint8, event3 uint32, process0 *uint8, process1 uint32, result *cm.Result[ErrorShape, bool, Error])

@@ -2,7 +2,7 @@
 
 One module of [topsinoty.com](https://github.com/topsinoty/portfolio), the terminal: a window that starts programs and shows what they answer.
 
-It provides `os.program#Program` and calls `os.display#Display`, `os.process#Process`. Those contracts are all it shares with the system, so a module in any language that provides the same ones can take its place.
+It provides `os.program#Program` and calls `os.display#Display`, `os.journal#Journal`, `os.process#Process`. Those contracts are all it shares with the system, so a module in any language that provides the same ones can take its place.
 
 - `contracts/` holds the Smithy file of every contract it uses. All are copies of the released versions, which never change.
 - `manifest.toml` says which of them it provides and calls, and what it needs.

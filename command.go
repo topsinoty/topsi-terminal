@@ -8,6 +8,7 @@ import (
 
 	"github.com/topsinoty/topsi-lib/go/types"
 	"github.com/topsinoty/topsi-lib/go/wire"
+	"github.com/topsinoty/topsi-terminal/bindings/journal"
 	"github.com/topsinoty/topsi-terminal/bindings/process"
 )
 
@@ -50,7 +51,19 @@ func spawn(words []string) string {
 		return wire.Described(err)
 	}
 
+	if ended.Code.None() {
+		return reported(words[0], ended.End.String())
+	}
+
 	return output(ended.Text.Value()) + result(ended)
+}
+
+func reported(module, end string) string {
+	if err := wire.Ended(journal.Record("program", module+" "+end)); err != nil {
+		return end + "\nnot recorded in the journal: " + wire.Described(err)
+	}
+
+	return end
 }
 
 func output(text string) string {
