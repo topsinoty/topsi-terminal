@@ -13,7 +13,7 @@ use os.types#ThreadId
 
 /// The single process interface. Each operation is an ordinary call that the kernel checks against the caller's staged needs.
 service Process {
-    version: "0.6.0"
+    version: "0.7.0"
     operations: [
         Spawn
         ForkThread
@@ -26,6 +26,8 @@ service Process {
         Origin
         Sleep
         Wake
+        Defer
+        Reply
     ]
     errors: [
         Rejected
@@ -160,6 +162,25 @@ operation Wake {
     input := {
         @required
         key: Id
+    }
+}
+
+/// Hold back the reply to the call the calling thread is handling, under a key private to the calling process, so the handler can return and the process can take its next call. The kernel ignores what the handler returns and keeps the call open until Reply answers it. Refused with MISSING when the thread handles no call that a caller waits for, such as Program.Run as main or a call the platform delivered, and CONFLICT when the process already holds a call under the key.
+operation Defer {
+    input := {
+        @required
+        key: Id
+    }
+}
+
+/// Answer the call the calling process deferred under the key, with the outcome encoded as the operation's own reply would be. The caller gets exactly this outcome. Refused with MISSING when the process holds no call under the key, which includes one whose caller has ended, and INVALID when the outcome is not an encoded outcome.
+operation Reply {
+    input := {
+        @required
+        key: Id
+
+        @required
+        outcome: Blob
     }
 }
 

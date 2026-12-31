@@ -2,7 +2,7 @@ name = 'terminal'
 version = '0.4.0'
 imports = [
   'os.display#Display@0.6.0',
-  'os.process#Process@0.6.0',
+  'os.process#Process@0.7.0',
 ]
 exports = ['os.program#Program@0.7.0']
 needs = [

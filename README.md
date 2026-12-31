@@ -12,7 +12,7 @@ Go and [TinyGo](https://tinygo.org) are all it takes:
 
 ```sh
 go test ./...
-tinygo build -target=wasm-unknown -gc=conservative -no-debug -opt=z -o module.wasm .
+tinygo build -target=wasm-unknown -gc=precise -no-debug -opt=z -o module.wasm .
 ```
 
 A tag `v<version>` publishes the result as a release, and the system's build makes a component of it.

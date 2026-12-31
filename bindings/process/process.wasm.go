@@ -6,48 +6,56 @@ import (
 	"go.bytecodealliance.org/cm"
 )
 
-// This file contains wasmimport and wasmexport declarations for "os:process@0.6.0".
+// This file contains wasmimport and wasmexport declarations for "os:process@0.7.0".
 
-//go:wasmimport os:process/process@0.6.0 fork-thread
+//go:wasmimport os:process/process@0.7.0 defer
+//go:noescape
+func wasmimport_Defer(key0 *uint8, key1 uint32, result *cm.Result[Error, struct{}, Error])
+
+//go:wasmimport os:process/process@0.7.0 fork-thread
 //go:noescape
 func wasmimport_ForkThread(entry0 *uint8, entry1 uint32, process0 *uint8, process1 uint32, result *cm.Result[string, ThreadID, Error])
 
-//go:wasmimport os:process/process@0.6.0 inspect
+//go:wasmimport os:process/process@0.7.0 inspect
 //go:noescape
 func wasmimport_Inspect(target0 *uint8, target1 uint32, result *cm.Result[ErrorShape, State, Error])
 
-//go:wasmimport os:process/process@0.6.0 kill
+//go:wasmimport os:process/process@0.7.0 kill
 //go:noescape
 func wasmimport_Kill(process0 *uint8, process1 uint32, result *cm.Result[Error, struct{}, Error])
 
-//go:wasmimport os:process/process@0.6.0 origin
+//go:wasmimport os:process/process@0.7.0 origin
 //go:noescape
 func wasmimport_Origin(result *cm.Result[OriginOutputShape, OriginOutput, Error])
 
-//go:wasmimport os:process/process@0.6.0 resume
+//go:wasmimport os:process/process@0.7.0 reply
+//go:noescape
+func wasmimport_Reply(key0 *uint8, key1 uint32, outcome0 *uint8, outcome1 uint32, result *cm.Result[Error, struct{}, Error])
+
+//go:wasmimport os:process/process@0.7.0 resume
 //go:noescape
 func wasmimport_Resume(target0 *uint8, target1 uint32, result *cm.Result[Error, struct{}, Error])
 
-//go:wasmimport os:process/process@0.6.0 sleep
+//go:wasmimport os:process/process@0.7.0 sleep
 //go:noescape
 func wasmimport_Sleep(key0 *uint8, key1 uint32, result *cm.Result[Error, struct{}, Error])
 
-//go:wasmimport os:process/process@0.6.0 spawn
+//go:wasmimport os:process/process@0.7.0 spawn
 //go:noescape
 func wasmimport_Spawn(arguments0 *string, arguments1 uint32, module0 *uint8, module1 uint32, result *cm.Result[SpawnOutputShape, SpawnOutput, Error])
 
-//go:wasmimport os:process/process@0.6.0 suspend
+//go:wasmimport os:process/process@0.7.0 suspend
 //go:noescape
 func wasmimport_Suspend(target0 *uint8, target1 uint32, result *cm.Result[Error, struct{}, Error])
 
-//go:wasmimport os:process/process@0.6.0 wait
+//go:wasmimport os:process/process@0.7.0 wait
 //go:noescape
 func wasmimport_Wait(process0 *uint8, process1 uint32, result *cm.Result[WaitOutputShape, WaitOutput, Error])
 
-//go:wasmimport os:process/process@0.6.0 wake
+//go:wasmimport os:process/process@0.7.0 wake
 //go:noescape
 func wasmimport_Wake(key0 *uint8, key1 uint32, result *cm.Result[Error, struct{}, Error])
 
-//go:wasmimport os:process/process@0.6.0 yield
+//go:wasmimport os:process/process@0.7.0 yield
 //go:noescape
 func wasmimport_Yield(result *cm.Result[Error, struct{}, Error])
