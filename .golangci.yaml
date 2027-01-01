@@ -21,9 +21,9 @@ linters:
         - pattern: ^(fmt\.Print.*|print|println)$
         - pattern: ^regexp\.
   exclusions:
-    paths: [src/bindings]
+    paths: [modules]
 formatters:
   enable:
     - gofmt
   exclusions:
-    paths: [src/bindings]
+    paths: [modules]
