@@ -17,19 +17,36 @@ jobs:
       - uses: actions/setup-go@v5
         with:
           go-version-file: go.mod
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
       - run: |
           curl --fail --silent --show-error --location --remote-name https://github.com/tinygo-org/tinygo/releases/download/v0.45.0/tinygo_0.45.0_amd64.deb
           sudo dpkg --install tinygo_0.45.0_amd64.deb
+          curl --fail --silent --show-error --location https://github.com/bytecodealliance/wasm-tools/releases/download/v1.264.0/wasm-tools-1.264.0-x86_64-linux.tar.gz | tar -xz --strip-components=1 -C /usr/local/bin
+          curl --fail --silent --show-error --location https://github.com/smithy-lang/smithy/releases/download/1.58.0/smithy-cli-linux-x86_64.zip --output smithy.zip
+          unzip -q smithy.zip && sudo ./smithy-cli-linux-x86_64/install
+          go install go.bytecodealliance.org/cmd/wit-bindgen-go@v0.7.0
+          git clone --depth 1 https://github.com/topsinoty/oscli "$RUNNER_TEMP/oscli" && "$RUNNER_TEMP/oscli/install.sh"
+      - run: |
+          oscli system https://topsinoty.com/assets/system
+          oscli remote add host https://topsinoty.com/assets/system
+          oscli remote add display-server https://topsinoty.github.io/topsi-display-server
+          oscli remote add journal https://topsinoty.github.io/topsi-journal
+          oscli remote add kernel https://topsinoty.github.io/topsi-kernel
+      - run: oscli sync
+      - run: go generate && git diff --exit-code -- bindings
       - run: "! git grep -nE '^[[:space:]]*//([^g]|g[^o]|go[^:]|$)' -- '*.go' ':!bindings'"
       - run: go vet ./...
       - uses: golangci/golangci-lint-action@v8
         with:
           version: v2.16.0
-      - run: go test ./...
       - run: tinygo build -target=wasm-unknown -gc=precise -no-debug -opt=z -o module.wasm .
+      - run: oscli pack module.wasm
       - run: |
           go test -count=1 -v ./... | sed -n 's/^--- PASS: Test_\([^ ]*\) .*/ok 1 - \1/p; s/^--- \(FAIL\|SKIP\): Test_\([^ ]*\) .*/not ok 1 - \2/p' > tests.tap
-      - run: tar -czf module.tar.gz module.wasm manifest.toml contracts tests.tap
+          ! grep -q '^not ok' tests.tap
+      - run: tar -czf module.tar.gz artifact.wasm manifest.toml tests.tap $(find contracts -maxdepth 1 -name '*.smithy')
       - uses: actions/upload-artifact@v4
         with:
           name: module

@@ -1,3 +1,4 @@
+//go:generate go run github.com/topsinoty/topsi-lib/go/cmd/bind
 package main
 
 import (

@@ -1,3 +1,9 @@
 /module.wasm
 /module.tar.gz
 /tests.tap
+/go.work
+/go.work.sum
+/wit/
+/artifact.wasm
+/contracts/*/
+/smithy-build.json

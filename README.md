@@ -4,15 +4,30 @@ One module of [topsinoty.com](https://github.com/topsinoty/portfolio), the termi
 
 It provides `os.program#Program` and calls `os.display#Display`, `os.journal#Journal`, `os.process#Process`. Those contracts are all it shares with the system, so a module in any language that provides the same ones can take its place.
 
-- `contracts/` holds the Smithy file of every contract it uses. All are copies of the released versions, which never change.
-- `manifest.toml` says which of them it provides and calls, and what it needs.
-- `bindings/` is Go generated from `contracts/` by `scripts/contracts/bind.py` in the system's repository.
+It is an [oscli](https://github.com/topsinoty/oscli) project:
 
-Go and [TinyGo](https://tinygo.org) are all it takes:
+- `manifest.toml` says which contracts it calls and serves, what it needs, and its limits.
+- `contracts/` holds no contract of its own. oscli fetches the ones it uses.
+- `bindings/` is Go generated from the contracts by `go generate`, kept in Git so a clone builds with Go alone.
+
+Once, to say where the contracts come from:
 
 ```sh
-go test ./...
-tinygo build -target=wasm-unknown -gc=precise -no-debug -opt=z -o module.wasm .
+oscli system https://topsinoty.com/assets/system
+oscli remote add host https://topsinoty.com/assets/system
+oscli remote add display-server https://topsinoty.github.io/topsi-display-server
+oscli remote add journal https://topsinoty.github.io/topsi-journal
+oscli remote add kernel https://topsinoty.github.io/topsi-kernel
 ```
 
-A tag `v<version>` publishes the result as a release, and the system's build makes a component of it.
+Then:
+
+```sh
+oscli sync
+go generate
+go test ./...
+tinygo build -target=wasm-unknown -gc=precise -no-debug -opt=z -o module.wasm .
+oscli pack module.wasm
+```
+
+`oscli pack` writes `artifact.wasm`. A tag `v<version>` publishes it as a release.
