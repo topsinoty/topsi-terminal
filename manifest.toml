@@ -11,7 +11,7 @@ outstanding-calls = 4
 
 [remotes]
 display-server = "https://topsinoty.github.io/topsi-display-server"
-host = "https://topsinoty.com/assets/host"
+host = "https://topsinoty.github.io/portfolio"
 journal = "https://topsinoty.github.io/topsi-journal"
 kernel = "https://topsinoty.github.io/topsi-kernel"
 
