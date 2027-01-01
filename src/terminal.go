@@ -5,8 +5,8 @@ import (
 
 	"github.com/topsinoty/topsi-lib/go/types"
 	"github.com/topsinoty/topsi-lib/go/wire"
-	"github.com/topsinoty/topsi-terminal/bindings/display"
-	"github.com/topsinoty/topsi-terminal/bindings/program"
+	"github.com/topsinoty/topsi-terminal/src/bindings/display"
+	"github.com/topsinoty/topsi-terminal/src/bindings/program"
 )
 
 type outcome = cm.Result[program.RunOutputShape, program.RunOutput, types.Error]

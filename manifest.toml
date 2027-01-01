@@ -1,12 +1,19 @@
 name = "terminal"
 version = "0.5.0"
-dependencies = ["display-server/display", "journal/journal", "kernel/process"]
-exports = ["host/program"]
+dependencies = ["display-server/display@0.7.0", "journal/journal@0.5.0", "kernel/process@0.7.0"]
+exports = ["host/program@0.7.0"]
+system = "host"
 
 [limits]
 memory-bytes = 16777216
 threads = 16
 outstanding-calls = 4
+
+[remotes]
+display-server = "https://topsinoty.github.io/topsi-display-server"
+host = "https://topsinoty.com/assets/system"
+journal = "https://topsinoty.github.io/topsi-journal"
+kernel = "https://topsinoty.github.io/topsi-kernel"
 
 [[needs]]
 target = "os.display#Display"

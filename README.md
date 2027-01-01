@@ -6,28 +6,18 @@ It provides `os.program#Program` and calls `os.display#Display`, `os.journal#Jou
 
 It is an [oscli](https://github.com/topsinoty/oscli) project:
 
-- `manifest.toml` says which contracts it calls and serves, what it needs, and its limits.
-- `contracts/` holds no contract of its own. oscli fetches the ones it uses.
-- `bindings/` is Go generated from the contracts by `go generate`, kept in Git so a clone builds with Go alone.
-
-Once, to say where the contracts come from:
-
-```sh
-oscli system https://topsinoty.com/assets/system
-oscli remote add host https://topsinoty.com/assets/system
-oscli remote add display-server https://topsinoty.github.io/topsi-display-server
-oscli remote add journal https://topsinoty.github.io/topsi-journal
-oscli remote add kernel https://topsinoty.github.io/topsi-kernel
-```
-
-Then:
+- `manifest.toml` says where its contracts come from (`display-server`, `host`, `journal`, `kernel`; `host` is the system), which it calls and serves, what it needs, and its limits.
+- `src/` is the Go code. `src/bindings/` is generated from the contracts by `go generate`, kept in Git so a clone builds with Go alone.
+- `modules/` is what oscli makes, not in Git.
 
 ```sh
 oscli sync
-go generate
+(cd src && go generate)
 go test ./...
-tinygo build -target=wasm-unknown -gc=precise -no-debug -opt=z -o module.wasm .
-oscli pack module.wasm
+tinygo build -target=wasm-unknown -gc=precise -no-debug -opt=z -o modules/module.wasm ./src
+oscli pack modules/module.wasm
 ```
 
-`oscli pack` writes `artifact.wasm`. A tag `v<version>` publishes it as a release.
+`oscli pack` writes `modules/artifact.wasm`. A tag `v<version>` publishes it as a release.
+
+To work against local copies of the contracts, give oscli your own address for a remote of the same name, for example `oscli remote add -g kernel ../topsi-kernel/site`.

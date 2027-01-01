@@ -8,8 +8,8 @@ import (
 
 	"github.com/topsinoty/topsi-lib/go/types"
 	"github.com/topsinoty/topsi-lib/go/wire"
-	"github.com/topsinoty/topsi-terminal/bindings/journal"
-	"github.com/topsinoty/topsi-terminal/bindings/process"
+	"github.com/topsinoty/topsi-terminal/src/bindings/journal"
+	"github.com/topsinoty/topsi-terminal/src/bindings/process"
 )
 
 func (terminal *terminal) input(entered bool, text string) error {

@@ -3,7 +3,7 @@ package main
 
 import (
 	"github.com/topsinoty/topsi-lib/go/wire"
-	"github.com/topsinoty/topsi-terminal/bindings/program"
+	"github.com/topsinoty/topsi-terminal/src/bindings/program"
 )
 
 func init() {
