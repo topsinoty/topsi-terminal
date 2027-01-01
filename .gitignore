@@ -1,6 +1,4 @@
 /modules/
 /site/
-/module.tar.gz
-/tests.tap
 /go.work
 /go.work.sum

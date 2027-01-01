@@ -37,25 +37,33 @@ jobs:
           version: v2.16.0
       - run: tinygo build -target=wasm-unknown -gc=precise -no-debug -opt=z -o modules/module.wasm ./src
       - run: oscli pack modules/module.wasm
-      - run: |
-          go test -count=1 -v ./... | sed -n 's/^--- PASS: Test_\([^ ]*\) .*/ok 1 - \1/p; s/^--- \(FAIL\|SKIP\): Test_\([^ ]*\) .*/not ok 1 - \2/p' > tests.tap
-          ! grep -q '^not ok' tests.tap
-      - run: tar -czf module.tar.gz -C modules artifact.wasm -C .. manifest.toml tests.tap $(find contracts -maxdepth 1 -name '*.smithy')
-      - uses: actions/upload-artifact@v4
+      - run: go test -count=1 ./...
+      - name: Start from every version already published
+        if: github.ref_type == 'tag'
+        run: |
+          served="https://topsinoty.github.io/${GITHUB_REPOSITORY#*/}"
+          if curl --fail --silent --location "$served/contracts/catalog.json" --create-dirs --output site/contracts/catalog.json; then
+            jq -r '.[] | (.interface | split("/")[1] | split("@")[0]) + "@" + .version + ".smithy"' site/contracts/catalog.json |
+              while read -r file; do curl --fail --silent --location "$served/contracts/smithy/$file" --create-dirs --output "site/contracts/smithy/$file"; done
+          fi
+          if curl --fail --silent --location "$served/releases/catalog.json" --create-dirs --output site/releases/catalog.json; then
+            jq -r '.[] | .name + "@" + .version + ".tar.gz"' site/releases/catalog.json |
+              while read -r file; do curl --fail --silent --location "$served/releases/$file" --output "site/releases/$file"; done
+          fi
+      - if: github.ref_type == 'tag'
+        run: oscli publish site
+      - if: github.ref_type == 'tag'
+        uses: actions/upload-pages-artifact@v3
         with:
-          name: module
-          path: module.tar.gz
-          if-no-files-found: error
+          path: site
   publish:
     if: github.ref_type == 'tag'
     needs: build
     runs-on: ubuntu-latest
     permissions:
-      contents: write
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
     steps:
-      - uses: actions/download-artifact@v4
-        with:
-          name: module
-      - env:
-          GH_TOKEN: ${{ github.token }}
-        run: gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --verify-tag --title "$GITHUB_REF_NAME" --notes "Built from $GITHUB_SHA" module.tar.gz
+      - uses: actions/deploy-pages@v4

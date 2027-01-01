@@ -18,6 +18,6 @@ tinygo build -target=wasm-unknown -gc=precise -no-debug -opt=z -o modules/module
 oscli pack modules/module.wasm
 ```
 
-`oscli pack` writes `modules/artifact.wasm`. A tag `v<version>` publishes it as a release.
+`oscli pack` writes `modules/artifact.wasm`. A tag `v<version>` has `oscli publish site` add its release, and the contracts it owns, to its Pages, which keep every version; a system names it as `<remote>/<name>@<version>`.
 
 To work against local copies of the contracts, give oscli your own address for a remote of the same name, for example `oscli remote add -g kernel ../topsi-kernel/site`.
