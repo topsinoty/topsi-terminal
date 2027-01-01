@@ -3,6 +3,11 @@ version = "0.5.0"
 dependencies = ["display-server/display", "journal/journal", "kernel/process"]
 exports = ["host/program"]
 
+[limits]
+memory-bytes = 16777216
+threads = 16
+outstanding-calls = 4
+
 [[needs]]
 target = "os.display#Display"
 action = "Draw"
@@ -16,17 +21,13 @@ target = "os.display#Display"
 action = "Next"
 
 [[needs]]
+target = "os.journal#Journal"
+action = "Record"
+
+[[needs]]
 target = "os.process#Process"
 action = "Spawn"
 
 [[needs]]
 target = "os.process#Process"
 action = "Wait"
-
-[[needs]]
-target = "os.journal#Journal"
-action = "Record"
-[limits]
-memory-bytes = 16777216
-threads = 16
-outstanding-calls = 4
